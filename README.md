@@ -38,12 +38,16 @@ Students can ask natural-language questions about degree programs, campuses, enr
 
 5. **Run the app**
    ```bash
-   python app.py
+   # Windows
+   venv\Scripts\python app.py
+
+   # Linux/Mac
+   venv/bin/python app.py
    ```
    Open [http://localhost:5000](http://localhost:5000) in your browser.
 
 ## Tech stack
 
 - **Backend:** Python, Flask
-- **AI:** Google Gemini 2.0 Flash via `google-generativeai`
+- **AI:** Google Gemini 2.0 Flash Lite via `google-generativeai`
 - **Frontend:** HTML, Tailwind CSS (CDN), vanilla JavaScript

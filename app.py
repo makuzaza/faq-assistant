@@ -12,7 +12,7 @@ app = Flask(__name__)
 genai.configure(api_key=os.environ.get("GEMINI_API_KEY", ""))
 
 METROPOLIA_API_TOKEN = os.environ.get("METROPOLIA_API_TOKEN", "")
-STUDENT_GROUP = os.environ.get("STUDENT_GROUP", "ICT25K-SW")
+STUDENT_GROUP = os.environ.get("STUDENT_GROUP", "TVT25K-O")
 
 SCHEDULE_KEYWORDS = [
     "schedule", "timetable", "class", "classes", "lecture", "lectures",
@@ -48,7 +48,7 @@ Always be concise and friendly. Use bullet points when listing things.
 If unsure about specifics, say so honestly and direct the student to metropolia.fi or the relevant office."""
 
 model = genai.GenerativeModel(
-    model_name="gemini-2.5-flash",
+    model_name="gemini-3.5-flash-lite",
     system_instruction=SYSTEM_PROMPT
 )
 
@@ -120,17 +120,14 @@ def chat():
 
     student_group = data.get("student_group", STUDENT_GROUP).strip().upper()
 
-    final_message = message
     if is_schedule_question(message):
         if not student_group:
-            final_message += "\n\n[No student group entered — ask the user to enter their group code in the field at the top of the page]"
-        else:
-            timetable_data = fetch_timetable(student_group)
-            formatted = format_timetable(timetable_data, student_group)
-            if formatted:
-                final_message += f"\n\n[Live timetable for group {student_group}, next 7 days:]\n{formatted}"
-            else:
-                final_message += f"\n\n[Timetable API returned no data for group {student_group} — the group code may be incorrect or the API is unavailable]"
+            return jsonify({"reply": "Please enter your student group code in the field at the top of the page."})
+        timetable_data = fetch_timetable(student_group)
+        formatted = format_timetable(timetable_data, student_group)
+        if formatted:
+            return jsonify({"reply": formatted})
+        return jsonify({"reply": f"No classes found for group **{student_group}** in the next 7 days. The group code may be incorrect or there are no scheduled classes."})
 
     gemini_history = [
         {"role": msg["role"], "parts": [msg["content"]]}
@@ -138,7 +135,7 @@ def chat():
     ]
 
     chat_session = model.start_chat(history=gemini_history)
-    response = chat_session.send_message(final_message)
+    response = chat_session.send_message(message)
 
     return jsonify({"reply": response.text})
 

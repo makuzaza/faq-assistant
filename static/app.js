@@ -5,6 +5,11 @@ const groupInput  = document.getElementById('group-input');
 const groupStatus = document.getElementById('group-status');
 let history = [];
 
+function sendSchedule() {
+    inputEl.value = 'Show my schedule for this week';
+    send();
+}
+
 groupInput.addEventListener('input', () => {
     const val = groupInput.value.trim();
     groupStatus.textContent = val
