@@ -2,13 +2,22 @@
 
 An AI-powered FAQ chatbot for Metropolia UAS students, built with Flask and Google Gemini.
 
-Students can ask natural-language questions about degree programs, campuses, enrollment, student services, and more — and get instant, helpful answers.
+Students can ask natural-language questions about degree programs, campuses, enrollment, student services, and more - and get instant, helpful answers.
+
+## Features
+
+- **AI-powered FAQ** - answers natural-language questions about degree programs, campuses, enrollment, student services, and more
+- **Live timetable** - fetches real class schedules from the Metropolia Open Data API grouped by day with room and time details
+- **Dynamic group input** - any student can enter their own group code to get their personal schedule
+- **Zoom link detection** - automatically surfaces Zoom links from class descriptions when available
+- **Conversation memory** - maintains chat history so follow-up questions work naturally
 
 ## Screenshots
 
 ![Chat interface](screenshots/welcome.png)
 ![Example conversation](screenshots/conversation.png)
 ![Live schedule](screenshots/schedule.png)
+![No classes](screenshots/no-classes.png)
 
 ## Setup
 
