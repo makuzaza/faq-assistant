@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Metropolia Student Assistant</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: { extend: { colors: { metropolia: '#FF5000' } } }
+        }
+    </script>
+    <style>
+        .msg-in { animation: fadeUp 0.25s ease-out; }
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(6px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+        .dot { animation: bounce 1.3s infinite ease-in-out; }
+        .dot:nth-child(2) { animation-delay: .15s; }
+        .dot:nth-child(3) { animation-delay: .3s; }
+        @keyframes bounce {
+            0%, 80%, 100% { transform: scale(0); }
+            40%            { transform: scale(1); }
+        }
+        #messages { scroll-behavior: smooth; }
+        textarea { field-sizing: content; min-height: 24px; max-height: 128px; }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen flex flex-col">
+
+    <!-- Header -->
+    <header class="bg-[#FF5000] shadow-lg">
+        <div class="max-w-2xl mx-auto px-4 py-4 flex items-center gap-3">
+            <div class="w-10 h-10 bg-white rounded-full flex items-center justify-center shadow">
+                <span class="text-[#FF5000] font-black text-xl">M</span>
+            </div>
+            <div>
+                <h1 class="text-white font-bold text-lg leading-tight">Metropolia Student Assistant</h1>
+                <p class="text-orange-100 text-xs">AI-powered · Metropolia UAS</p>
+            </div>
+            <span class="ml-auto flex items-center gap-1.5 text-orange-100 text-xs">
+                <span class="w-2 h-2 bg-green-300 rounded-full"></span>Online
+            </span>
+        </div>
+    </header>
+
+    <!-- Chat -->
+    <main class="flex-1 max-w-2xl w-full mx-auto flex flex-col px-4 py-5 gap-4">
+        <div id="messages" class="flex flex-col gap-3 overflow-y-auto" style="min-height:300px; max-height:62vh;">
+
+            <!-- Welcome -->
+            <div class="msg-in flex gap-2">
+                <div class="w-8 h-8 bg-[#FF5000] rounded-full flex items-center justify-center flex-shrink-0 mt-0.5 shadow">
+                    <span class="text-white text-xs font-bold">M</span>
+                </div>
+                <div class="bg-white rounded-2xl rounded-tl-none px-4 py-3 shadow-sm max-w-md text-gray-800 text-sm leading-relaxed">
+                    Hi! I'm <strong>MetropoliaBot</strong> 👋<br>
+                    I can answer your questions about Metropolia UAS — degree programs, campuses, enrollment, student services, and more.<br><br>
+                    What would you like to know?
+                </div>
+            </div>
+
+            <!-- Suggestion chips -->
+            <div id="chips" class="ml-10 flex flex-wrap gap-2">
+                <button class="chip text-xs bg-orange-50 text-[#FF5000] border border-orange-200 rounded-full px-3 py-1.5 hover:bg-orange-100 transition">What degree programs are available?</button>
+                <button class="chip text-xs bg-orange-50 text-[#FF5000] border border-orange-200 rounded-full px-3 py-1.5 hover:bg-orange-100 transition">Where are the campuses?</button>
+                <button class="chip text-xs bg-orange-50 text-[#FF5000] border border-orange-200 rounded-full px-3 py-1.5 hover:bg-orange-100 transition">How do I apply to Metropolia?</button>
+                <button class="chip text-xs bg-orange-50 text-[#FF5000] border border-orange-200 rounded-full px-3 py-1.5 hover:bg-orange-100 transition">Tell me about student services</button>
+            </div>
+        </div>
+
+        <!-- Input bar -->
+        <div class="bg-white rounded-2xl shadow border border-gray-100 px-4 py-3 flex items-end gap-3">
+            <textarea
+                id="input"
+                placeholder="Ask a question about Metropolia…"
+                rows="1"
+                class="flex-1 resize-none outline-none text-sm text-gray-800 placeholder-gray-400 leading-relaxed bg-transparent"
+            ></textarea>
+            <button
+                id="send-btn"
+                class="bg-[#FF5000] hover:bg-orange-600 disabled:opacity-40 disabled:cursor-not-allowed text-white text-sm font-semibold rounded-xl px-4 py-2 transition"
+            >Send</button>
+        </div>
+        <p class="text-center text-xs text-gray-400">
+            Responses may not always be accurate — verify at
+            <a href="https://metropolia.fi" target="_blank" class="underline hover:text-gray-600">metropolia.fi</a>
+        </p>
+    </main>
+
+<script>
+const messagesEl = document.getElementById('messages');
+const inputEl    = document.getElementById('input');
+const sendBtn    = document.getElementById('send-btn');
+let history = [];
+
+// Suggestion chips
+document.querySelectorAll('.chip').forEach(btn => {
+    btn.addEventListener('click', () => {
+        document.getElementById('chips')?.remove();
+        inputEl.value = btn.textContent;
+        send();
+    });
+});
+
+// Enter to send (Shift+Enter for newline)
+inputEl.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); }
+});
+sendBtn.addEventListener('click', send);
+
+function botAvatar() {
+    return `<div class="w-8 h-8 bg-[#FF5000] rounded-full flex items-center justify-center flex-shrink-0 mt-0.5 shadow">
+                <span class="text-white text-xs font-bold">M</span>
+            </div>`;
+}
+
+function addMessage(role, html) {
+    const isUser = role === 'user';
+    const wrap = document.createElement('div');
+    wrap.className = `msg-in flex gap-2 ${isUser ? 'flex-row-reverse' : ''}`;
+    if (!isUser) wrap.innerHTML = botAvatar();
+
+    const bubble = document.createElement('div');
+    bubble.className = isUser
+        ? 'bg-[#FF5000] text-white rounded-2xl rounded-tr-none px-4 py-3 shadow-sm max-w-md text-sm leading-relaxed ml-10'
+        : 'bg-white text-gray-800 rounded-2xl rounded-tl-none px-4 py-3 shadow-sm max-w-md text-sm leading-relaxed';
+    bubble.innerHTML = html;
+    wrap.appendChild(bubble);
+    messagesEl.appendChild(wrap);
+    messagesEl.scrollTop = messagesEl.scrollHeight;
+    return bubble;
+}
+
+function showTyping() {
+    const wrap = document.createElement('div');
+    wrap.id = 'typing';
+    wrap.className = 'msg-in flex gap-2';
+    wrap.innerHTML = botAvatar() + `
+        <div class="bg-white rounded-2xl rounded-tl-none px-4 py-3 shadow-sm flex items-center gap-1">
+            <span class="dot w-2 h-2 bg-gray-400 rounded-full block"></span>
+            <span class="dot w-2 h-2 bg-gray-400 rounded-full block"></span>
+            <span class="dot w-2 h-2 bg-gray-400 rounded-full block"></span>
+        </div>`;
+    messagesEl.appendChild(wrap);
+    messagesEl.scrollTop = messagesEl.scrollHeight;
+}
+
+function mdToHtml(text) {
+    return text
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+        .replace(/\*(.*?)\*/g, '<em>$1</em>')
+        .replace(/^- (.+)$/gm, '<li class="ml-4 list-disc">$1</li>')
+        .replace(/(<li[\s\S]*?<\/li>)/g, '<ul class="mt-1 space-y-0.5">$1</ul>')
+        .replace(/\n{2,}/g, '</p><p class="mt-2">')
+        .replace(/\n/g, '<br>');
+}
+
+async function send() {
+    const text = inputEl.value.trim();
+    if (!text || sendBtn.disabled) return;
+
+    document.getElementById('chips')?.remove();
+    sendBtn.disabled = true;
+    inputEl.value = '';
+
+    addMessage('user', text.replace(/</g, '&lt;'));
+    showTyping();
+
+    try {
+        const res = await fetch('/chat', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ message: text, history })
+        });
+        const data = await res.json();
+        document.getElementById('typing')?.remove();
+
+        const reply = data.reply || 'Sorry, something went wrong. Please try again.';
+        addMessage('model', mdToHtml(reply));
+        history.push({ role: 'user',  content: text  });
+        history.push({ role: 'model', content: reply });
+    } catch {
+        document.getElementById('typing')?.remove();
+        addMessage('model', 'Connection error. Make sure the Flask server is running.');
+    }
+
+    sendBtn.disabled = false;
+    inputEl.focus();
+}
+</script>
+</body>
+</html>
