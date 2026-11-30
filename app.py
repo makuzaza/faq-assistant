@@ -34,7 +34,7 @@ Always be concise and friendly. Use bullet points when listing things.
 If unsure about specifics, say so honestly and direct the student to metropolia.fi or the relevant office."""
 
 model = genai.GenerativeModel(
-    model_name="gemini-2.0-flash",
+    model_name="gemini-2.5-flash",
     system_instruction=SYSTEM_PROMPT
 )
 
