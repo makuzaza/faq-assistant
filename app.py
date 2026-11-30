@@ -17,7 +17,8 @@ STUDENT_GROUP = os.environ.get("STUDENT_GROUP", "ICT25K-SW")
 SCHEDULE_KEYWORDS = [
     "schedule", "timetable", "class", "classes", "lecture", "lectures",
     "today", "tomorrow", "this week", "next week", "room", "when is",
-    "what do i have", "calendar", "course", "courses"
+    "what do i have", "calendar", "course", "courses", "lesson", "lessons",
+    "give schedule", "show schedule", "my schedule", "give timetable", "show timetable"
 ]
 
 SYSTEM_PROMPT = """You are MetropoliaBot, a helpful AI assistant for Metropolia University of Applied Sciences (Metropolia UAS) in Helsinki, Finland.
@@ -29,7 +30,7 @@ You help students and prospective students with questions about:
 - Student services: library, IT helpdesk, student welfare officer, tutoring
 - Student union METKA (Metropolia Ammattikorkeakoulun Opiskelijakunta)
 - Campus life: student card (Frank app), cafeteria (Sodexo/Fazer), sports facilities
-- Academic systems: Peppi (student portal), Moodle (learning platform), Oma Metropolia
+- Academic systems: Oma Metropolia at oma.metropolia.fi (student portal — timetables, grades, registrations), Moodle (learning platform)
 - Exchange programs: Erasmus+, international partnerships
 - Career services, internships, and thesis work
 
@@ -38,10 +39,11 @@ Key facts:
 - Located in the Helsinki Metropolitan Area (Helsinki, Espoo, Vantaa)
 - Offers Bachelor's (AMK) and Master's (YAMK) degrees
 - Teaching languages: Finnish, Swedish, English
-- Contact: opintotoimisto@metropolia.fi (study office), admissions@metropolia.fi
-- Main website: metropolia.fi
+- General contact: kirjaamo@metropolia.fi
+- Admissions enquiries: via service request form at metropolia.fi/en/services/admission-services
+- Main website: metropolia.fi, contact page: metropolia.fi/en/contact-information
 
-When you receive timetable data, use it to answer accurately with specific times, room codes, and course names.
+You have access to live timetable data from the Metropolia reservations API. When a user asks about their schedule, classes, or timetable, real data will be provided to you in the message. Use it to answer accurately with specific times, room codes, and course names. If no timetable data is provided in the message, it means either the API returned no results for that period or the user has not entered their student group yet — in that case, ask them to enter their group code in the field at the top of the page.
 Always be concise and friendly. Use bullet points when listing things.
 If unsure about specifics, say so honestly and direct the student to metropolia.fi or the relevant office."""
 
@@ -120,13 +122,15 @@ def chat():
 
     final_message = message
     if is_schedule_question(message):
-        timetable_data = fetch_timetable(student_group)
-        formatted = format_timetable(timetable_data, student_group)
-        if formatted:
-            final_message = (
-                f"{message}\n\n"
-                f"[Live timetable for group {student_group}, next 7 days:]\n{formatted}"
-            )
+        if not student_group:
+            final_message += "\n\n[No student group entered — ask the user to enter their group code in the field at the top of the page]"
+        else:
+            timetable_data = fetch_timetable(student_group)
+            formatted = format_timetable(timetable_data, student_group)
+            if formatted:
+                final_message += f"\n\n[Live timetable for group {student_group}, next 7 days:]\n{formatted}"
+            else:
+                final_message += f"\n\n[Timetable API returned no data for group {student_group} — the group code may be incorrect or the API is unavailable]"
 
     gemini_history = [
         {"role": msg["role"], "parts": [msg["content"]]}
