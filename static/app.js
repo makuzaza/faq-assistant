@@ -67,12 +67,20 @@ function showTyping() {
 }
 
 function mdToHtml(text) {
-    return text
+    text = text
         .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
         .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
-        .replace(/\*(.*?)\*/g, '<em>$1</em>')
-        .replace(/^- (.+)$/gm, '<li class="ml-4 list-disc">$1</li>')
-        .replace(/(<li[\s\S]*?<\/li>)/g, '<ul class="mt-1 space-y-0.5">$1</ul>')
+        .replace(/\*(.*?)\*/g, '<em>$1</em>');
+
+    // Group consecutive "- " lines into a single <ul>
+    text = text.replace(/(^- .+$(\n^- .+$)*)/gm, match => {
+        const items = match.split('\n')
+            .map(line => `<li class="ml-4 list-disc">${line.slice(2)}</li>`)
+            .join('');
+        return `<ul class="mt-1">${items}</ul>`;
+    });
+
+    return text
         .replace(/\n{2,}/g, '</p><p class="mt-2">')
         .replace(/\n/g, '<br>');
 }

@@ -81,22 +81,27 @@ def format_timetable(data, student_group):
         return None
     reservations = data.get("reservations", [])
     if not reservations:
-        return f"No classes scheduled for group {student_group} in the next 7 days."
+        return f"No classes scheduled for group **{student_group}** in the next 7 days."
 
-    lines = []
+    # Group by day
+    days = {}
     for r in reservations:
         start = datetime.fromisoformat(r["startDate"])
         end = datetime.fromisoformat(r["endDate"])
+        day_key = start.strftime("%A %d %b")
         room = next((x for x in r["resources"] if x["type"] == "room"), None)
-        room_info = f"{room['code']}, {room['parent']['name']}" if room else "room TBA"
-        entry = (
-            f"- {r['subject']}\n"
-            f"  {start.strftime('%A %d %b, %H:%M')} – {end.strftime('%H:%M')}\n"
-            f"  {room_info}"
-        )
+        room_info = f"{room['code']}, {room['parent']['name'].split(',')[0]}" if room else "room TBA"
+        entry = f"- {start.strftime('%H:%M')}–{end.strftime('%H:%M')} · {r['subject']} · {room_info}"
         if r.get("description", "").startswith("http"):
-            entry += f"\n  Zoom: {r['description']}"
-        lines.append(entry)
+            entry += f" · [Zoom]({r['description']})"
+        days.setdefault(day_key, []).append(entry)
+
+    lines = [f"Schedule for **{student_group}** - next 7 days:\n"]
+    for day, entries in days.items():
+        lines.append(f"**{day}**")
+        lines.extend(entries)
+        lines.append("")
+
     return "\n".join(lines)
 
 
