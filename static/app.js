@@ -72,7 +72,6 @@ function mdToHtml(text) {
         .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
         .replace(/\*(.*?)\*/g, '<em>$1</em>');
 
-    // Group consecutive "- " lines into a single <ul>
     text = text.replace(/(^- .+$(\n^- .+$)*)/gm, match => {
         const items = match.split('\n')
             .map(line => `<li class="ml-4 list-disc">${line.slice(2)}</li>`)
