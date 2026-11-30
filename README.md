@@ -6,7 +6,7 @@ Students can ask natural-language questions about degree programs, campuses, enr
 
 ## Screenshots
 
-![Chat interface](screenshots/chat.png)
+![Chat interface](screenshots/welcome.png)
 ![Example conversation](screenshots/conversation.png)
 
 ## Setup
