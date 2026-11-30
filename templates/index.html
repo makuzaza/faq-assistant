@@ -30,6 +30,20 @@
         </div>
     </header>
 
+    <!-- Group bar -->
+    <div class="bg-orange-50 border-b border-orange-100">
+        <div class="max-w-2xl mx-auto px-4 py-2 flex items-center gap-2">
+            <span class="text-xs text-gray-500">Your student group:</span>
+            <input
+                id="group-input"
+                type="text"
+                placeholder="e.g. TVT25K-O"
+                class="text-xs border border-orange-200 rounded-lg px-2 py-1 outline-none focus:border-[#FF5000] w-32 uppercase"
+            >
+            <span id="group-status" class="text-xs text-gray-400">Enter your group to get live schedule data</span>
+        </div>
+    </div>
+
     <!-- Chat -->
     <main class="flex-1 max-w-2xl w-full mx-auto flex flex-col px-4 py-5 gap-4">
         <div id="messages" class="flex flex-col gap-3 overflow-y-auto" style="min-height:300px; max-height:62vh;">

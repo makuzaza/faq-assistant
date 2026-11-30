@@ -1,7 +1,16 @@
-const messagesEl = document.getElementById('messages');
-const inputEl    = document.getElementById('input');
-const sendBtn    = document.getElementById('send-btn');
+const messagesEl  = document.getElementById('messages');
+const inputEl     = document.getElementById('input');
+const sendBtn     = document.getElementById('send-btn');
+const groupInput  = document.getElementById('group-input');
+const groupStatus = document.getElementById('group-status');
 let history = [];
+
+groupInput.addEventListener('input', () => {
+    const val = groupInput.value.trim();
+    groupStatus.textContent = val
+        ? `Schedule queries will use group ${val.toUpperCase()}`
+        : 'Enter your group to get live schedule data';
+});
 
 document.querySelectorAll('.chip').forEach(btn => {
     btn.addEventListener('click', () => {
@@ -78,7 +87,7 @@ async function send() {
         const res = await fetch('/chat', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ message: text, history })
+            body: JSON.stringify({ message: text, history, student_group: groupInput.value.trim() })
         });
         const data = await res.json();
         document.getElementById('typing')?.remove();
